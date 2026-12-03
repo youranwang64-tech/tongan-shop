@@ -1,6 +1,6 @@
 'use strict';
 const stalls = [
- {id:'carriers',no:'01',name:'提袋与丝巾',en:'Carriers & Silk',pic:'scarf',items:['bag','scarf'],copy:'拿起渔舟纸袋，再把渔港方巾沿对角折起。两幅蓝色的海，可以一同带出门。',tags:'手提纸袋、真丝方巾'},
+ {id:'carriers',no:'01',name:'提袋与丝巾',en:'Carriers & Silk',pic:'scarf',items:['bag','scarf'],copy:'渔港方巾叠在雾蓝色礼盒里，旁边立着渔舟手提袋。点开礼盒看展开的纹样，也可以把两件一起带走。',tags:'渔舟手提纸袋、方巾礼盒'},
  {id:'reading',no:'02',name:'画册与书签',en:'Books & Bookmarks',pic:'book',items:['book','marks'],copy:'一本线装册留给沿途的见闻，一枚细绳书签留下读到的那页。看看封面上的果枝怎样伸进书脊。',tags:'线装小画册、细绳书签'},
  {id:'post',no:'03',name:'纸上通信',en:'The Post Counter',pic:'cards',items:['cards','letters'],copy:'挑三张画卡，把想说的话写在画的背面。也可以连同书签收进蓝封套，做成一份海边来信。',tags:'蓝版画卡、通信纸品礼套'},
  {id:'desk',no:'04',name:'桌上艺品',en:'The Desktop Gallery',pic:'screen',items:['screen','lamp'],copy:'采果图顺着三片折屏铺开，渔舟藏进灯框的几层印片里。近看屏扇的转折，也看看木框里的海浪。',tags:'折叠桌屏、分层故事灯'},
@@ -26,13 +26,13 @@ function renderMarket(stall) {
   }
   window.dispatchEvent(new CustomEvent('boothchange',{detail:currentStall}));
   if(!$('venue-script')){
-    const script=document.createElement('script');script.id='venue-script';script.src='assets/venue.js?v=3';
+    const script=document.createElement('script');script.id='venue-script';script.src='assets/venue.js?v=4';
     script.onerror=()=>{document.querySelector('.venue-fallback').alt='院落模型预览，可从摊位名录浏览商品';};document.head.append(script);
   }
 }
 const giftSets = [
   {id:'teatable',title:'一席蓝瓷',items:['plate','cup'],copy:'浅盘留住海面，把杯围出一片果园，两种笔触一起摆上茶桌。'},
-  {id:'depart',title:'带上海风',items:['scarf','bag'],copy:'把蓝边方巾松松系在纸袋提手，让两幅海边的画随身出门。'},
+  {id:'depart',title:'带上海风',items:['scarf','bag'],copy:'把渔港方巾礼盒放进渔舟纸袋，两幅海边的画就成了一份礼物。'},
   {id:'post', title:'寄给笔友', items:['cards','marks'], copy:'三张画卡分给三封信，三枚书签可以随信夹进去。'},
   {id:'notebook', title:'街上拾记', items:['book','bag'], copy:'出门提上渔舟纸袋，沿途的小票、随笔和速写都收进采果画册。'},
   {id:'window', title:'窗边一景', items:['screen','marks'], copy:'书签记住刚读到的那一页。摊开桌屏，窗边便多了一处果园。'},
