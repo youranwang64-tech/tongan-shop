@@ -92,13 +92,12 @@ function route(){
     const origin=stalls.find(s=>s.id===from&&s.items.includes(id));
     active=item;variant=id==='letters' && preset==='gift'?1:0;qty=1;view='product';message='';detail(item,origin);
   }
-  if(page==='market')renderMarket(stall || stalls.find(s=>s.id===currentStall) || stalls[0]);
+  if(page==='market')renderMarket(part==='stall'?stall:null);
   if(page==='gifts' && part==='gift')pickGiftFromHall(id);
   const names={home:'设计商店',market:stall?stall.name:'逛市集',gifts:'搭礼物',shop:'全部选品'};
   document.title=(item?item.name:names[page])+' · 同安画集';
   if(part==='main')return;
-  if(part==='stall'&&stall)requestAnimationFrame(()=>$('stall-shelf').scrollIntoView({behavior:'instant',block:'start'}));
-  else window.scrollTo({top:0,behavior:'instant'});
+  window.scrollTo({top:0,behavior:'instant'});
 }
 
 

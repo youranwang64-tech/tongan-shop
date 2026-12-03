@@ -17,17 +17,24 @@ function homeStall(stall) {
   return `<a class="home-stall" href="#stall/${stall.id}"><div class="stall-thumb">${productImage(byId[stall.pic],'stall-img')}</div><div class="stall-caption"><small>${stall.no}</small><h3>${stall.name}</h3></div><p>${stall.tags}</p></a>`;
 }
 function renderMarket(stall) {
-  currentStall=stall.id;
-  const paired={carriers:'notebook',reading:'notebook',post:'post',desk:'night',gifting:'post'}[stall.id];
-  const current=s=>s.id===stall.id?' aria-current="true"':'';
-  $('pins').innerHTML=stalls.map(s=>`<a class="map-pin" style="left:${s.x}%;top:${s.y}%" href="#stall/${s.id}" aria-label="进入 ${s.no} ${s.name}"${current(s)}>${s.no}</a>`).join('');
-  $('stall-list').innerHTML=stalls.map(s=>`<a href="#stall/${s.id}"${current(s)}><small>${s.no}</small><strong>${s.name}</strong><span>${s.tags}</span><i>↗</i></a>`).join('');
-  const next=stalls[(stalls.indexOf(stall)+1)%stalls.length];
-  $('stall-shelf').innerHTML=`<article class="shelf-layout"><div class="stall-intro"><span class="kicker">摊位 ${stall.no}　 /　 ${stall.en}</span><h2>${stall.name}</h2><h3>${stall.hook}</h3><p>${stall.copy}</p><small>${stall.note}</small>${stall.id==='gifting'?'<a class="under" href="#p/letters/gift?stall=gifting">直接写赠言 ↗</a>':'<a class="under" href="#gift/'+paired+'">用这摊的选品搭礼物 ↗</a>'}</div><div class="shelf-goods">${stall.items.map(id=>tile(byId[id],stall.id)).join('')}</div></article>
-  <nav class="aisle" aria-label="继续逛摊"><a href="#market">↑ 回到市集平面</a><a href="#stall/${next.id}">下一摊　${next.no} · ${next.name} →</a></nav>`;
+  currentStall=stall?stall.id:'';
+  const all=!stall;
+  document.querySelector('.stall-list').hidden=!all;
+  $('stall-shelf').hidden=all;
+  $('view-caption').textContent=all?'院落全景':stall.no+' 号 · '+stall.name;
+  $('stall-list').innerHTML=stalls.map(s=>`<a href="#stall/${s.id}"><small>${s.no}</small><strong>${s.name}</strong><span>${s.tags}</span><i>↗</i></a>`).join('');
+  if(stall){
+    const paired={carriers:'notebook',reading:'notebook',post:'post',desk:'night',gifting:'post'}[stall.id];
+    const next=stalls[(stalls.indexOf(stall)+1)%stalls.length];
+    const special=stall.id==='gifting'?'<a class="under" href="#p/letters/gift?stall=gifting">写赠言 ↗</a>':'<a class="under" href="#gift/'+paired+'">看礼物搭配 ↗</a>';
+    $('stall-shelf').innerHTML=`<article class="shelf-layout"><div class="stall-intro"><span class="kicker">摊位 ${stall.no}　/　${stall.en}</span><h2>${stall.name}</h2><p>${stall.copy}</p></div><div class="shelf-goods">${stall.items.map(id=>tile(byId[id],stall.id)).join('')}</div><div class="stall-service">${special}</div></article><nav class="aisle" aria-label="继续逛摊"><a href="#market">回到全院</a><a href="#stall/${next.id}">下一摊　${next.name} →</a></nav>`;
+  }
+  window.dispatchEvent(new CustomEvent('boothchange',{detail:currentStall}));
+  if(!$('venue-script')){
+    const script=document.createElement('script');script.id='venue-script';script.src='assets/venue.js?v=1';
+    script.onerror=()=>{document.querySelector('.venue-fallback').alt='院落模型预览，可从摊位名录浏览商品';};document.head.append(script);
+  }
 }
-
-
 const giftSets = [
   {id:'post', title:'寄给笔友', items:['cards','marks'], copy:'三张画卡分给三封信，三枚书签可以随信夹进去。'},
   {id:'notebook', title:'街上拾记', items:['book','bag'], copy:'出门提上渔舟纸袋，沿途的小票、随笔和速写都收进采果画册。'},
