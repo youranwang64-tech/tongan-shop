@@ -27,15 +27,34 @@ function still(){
 function productImage(p,cls='prod-image'){
  return p.id==='letters'?still():'<img class="'+cls+'" src="assets/'+p.id+'.webp" alt="'+p.name+'的产品样机">';
 }
-function tile(p){return '<a class="tile" href="#p/'+p.id+'">'+productImage(p,'tile-img')+'<div class="tile-info"><h3>'+p.name+'</h3><span class="price">¥'+p.variants[0][1]+'</span></div><small>'+p.variants[0][0]+'</small></a>'}
+function tile(p,origin=''){const target='#p/'+p.id+(typeof origin==='string'&&origin?'?stall='+origin:'');return '<a class="tile" href="'+target+'">'+productImage(p,'tile-img')+'<div class="tile-info"><h3>'+p.name+'</h3><span class="price">¥'+p.variants[0][1]+'</span></div><small>'+p.variants[0][0]+'</small></a>'}
 function listing(){
- const cats=['全部','随身纸品','桌上物件','礼套'];
- document.querySelector('.filters').innerHTML=cats.map(c=>'<button data-cat="'+c+'" aria-pressed="'+(category===c)+'">'+c+'</button>').join('');
- $('grid').innerHTML=products.filter(p=>category==='全部'||p.cat===category).map(tile).join('');
+  const cats=['全部','随身纸品','桌上物件','礼套'];
+  document.querySelector('.filters').innerHTML=cats.map(c=>'<button data-cat="'+c+'" aria-pressed="'+(category===c)+'">'+c+'</button>').join('');
+  const query=$('search').value.trim().toLocaleLowerCase();
+  const result=products.filter(p=>{
+    const words=[p.name,p.en,p.cat,p.art,p.material,extraKeywords[p.id]].join(' ').toLocaleLowerCase();
+    return (category==='全部'||category===p.cat) && query.split(/\s+/u).every(term=>words.includes(term));
+  });
+  if($('sort').value!=='featured'){
+    const direction=$('sort').value==='low'?1:-1;
+    result.sort((a,b)=>direction*(a.variants[0][1]-b.variants[0][1]));
+  }
+  $('matches').textContent=result.length+' 款商品';
+  $('grid').innerHTML=result.length?result.map(p=>tile(p)).join(''):'<div class="no-matches"><h3>没有找到相符的商品</h3><p>试试“荔枝”“书签”或“渔舟”。</p><button id="reset-search" class="under">查看全部选品 ↗</button></div>';
 }
+
+
 function stepper(n,scope,label){return '<div class="stepper" role="group" aria-label="'+label+'"><button data-step="-1" '+scope+(n<=1?' disabled':'')+' aria-label="减少一件">−</button><output>'+n+'</output><button data-step="1" '+scope+(n>=99?' disabled':'')+' aria-label="增加一件">+</button></div>'}
-function detail(p){
- $('product').innerHTML='<nav class="crumb" aria-label="面包屑"><a href="#shop">全部选品</a><span>/</span><span>'+p.cat+'</span></nav><div class="product-row"><div><div class="stage"></div><div class="gallery-choices"><button data-view="product">商品全貌</button><button data-view="art">画面细节</button></div></div><div class="pinfo"><span class="folio">'+p.cat+'</span><h1>'+p.name+'</h1><div class="subeng">'+p.en+'</div><div class="big-price"></div><p class="desc">'+p.contents+'</p><dl class="specs"><div><dt>材质</dt><dd>'+p.material+'</dd></div><div><dt>尺寸</dt><dd>'+p.size+'</dd></div></dl><fieldset class="opts"><legend>选择规格</legend>'+p.variants.map((v,i)=>'<button data-opt="'+i+'">'+v[0]+'</button>').join('')+'</fieldset><div class="variantnote"></div><div id="personalise" hidden><label for="message">赠言卡 <small>选填 · 最多 48 字</small></label><textarea rows="2" maxlength="48" id="message" placeholder="写下想随礼物送出的话"></textarea><div class="giftcard"><div class="giftstrip"></div><div class="giftpaper"><span>A NOTE FOR YOU</span><p id="inscription"></p><i>同安画集</i></div></div></div><div class="buyrow"><div id="units" style="display:flex"></div><button class="primary" id="add">加入购物袋 <span>＋</span></button></div></div></div><section class="p-reco"><h2>你也许会喜欢</h2><div class="grid">'+products.filter(item=>item!==p).sort((a,b)=>Number(b.cat===p.cat)-Number(a.cat===p.cat)).slice(0,3).map(tile).join('')+'</div></section>';
+function detail(p,origin){
+ $('product').innerHTML='<nav class="crumb" aria-label="面包屑"><a href="'+(origin?'#stall/'+origin.id:'#shop')+'">'+(origin?'回'+origin.name:'全部选品')+'</a><span>/</span><span>'+p.cat+'</span></nav><div class="product-row"><div><div class="stage"></div><div class="gallery-choices"><button data-view="product">商品全貌</button><button data-view="art">画面细节</button></div></div><div class="pinfo"><span class="folio">'+p.cat+'</span><h1>'+p.name+'</h1><div class="subeng">'+p.en+'</div><div class="big-price"></div><p class="desc">'+p.contents+'</p><dl class="specs"><div><dt>材质</dt><dd>'+p.material+'</dd></div><div><dt>尺寸</dt><dd>'+p.size+'</dd></div></dl><fieldset class="opts"><legend>选择规格</legend>'+p.variants.map((v,i)=>'<button data-opt="'+i+'">'+v[0]+'</button>').join('')+'</fieldset><div class="variantnote"></div><div id="personalise" hidden><label for="message">赠言卡 <small>选填 · 最多 48 字</small></label><textarea rows="2" maxlength="48" id="message" placeholder="写下想随礼物送出的话"></textarea><div class="giftcard"><div class="giftstrip"></div><div class="giftpaper"><span>A NOTE FOR YOU</span><p id="inscription"></p><i>同安画集</i></div></div></div><div class="buyrow"><div id="units" style="display:flex"></div><button class="primary" id="add">加入购物袋 <span>＋</span></button></div></div></div><section class="p-reco"><h2>你也许会喜欢</h2><div class="grid">'+products.filter(item=>item!==p).sort((a,b)=>Number(b.cat===p.cat)-Number(a.cat===p.cat)).slice(0,3).map(tile).join('')+'</div></section>';
+ const originStall=stallFor(p.id);
+ const care={
+   letters:'封套和画卡适合平放，书签的棉线留在书页外。赠礼装可另外写一张卡。',bag:'收起时沿原折线压平。纸袋适合装画册、画卡等轻便纸品。',cards:'正面看画，背面留给书写。未使用的画卡建议放回干燥的封套。',screen:'微微收拢左右两翼即可立在平面上。合起时让印面相对，避免摩擦。',marks:'沿书页平插，棉绳留在书顶；读到喜欢的一页，就把窄画幅留在那里。',lamp:'按框体尺寸预留桌面位置，正面看构图，侧面看分层。用干燥的软布轻拭外框。',book:'蓝线从书脊穿过。翻页时顺着装订打开，空白内页可写字、速写或夹入书签。'
+ };
+ const info=document.createElement('div');info.className='extra-info';
+ info.innerHTML='<details><summary>使用与收纳</summary><p>'+care[p.id]+'</p></details><details><summary>在哪里还可以逛到这件？</summary><p>在院内 '+originStall.no+' 号'+originStall.name+'可以找到。<a class="under" href="#stall/'+originStall.id+'">回摊位看看 ↗</a></p></details>';
+ $('product').querySelector('.product-row').after(info);
  showView(); updateOptions();
 }
 function showView(){
@@ -53,14 +72,36 @@ function updateOptions(){
  if(!controls.firstChild)controls.innerHTML=stepper(qty,'data-item','商品数量');
  else{controls.querySelector('output').textContent=qty;controls.querySelector('[data-step="-1"]').disabled=qty<=1;controls.querySelector('[data-step="1"]').disabled=qty>=99}
 }
-function route(){
- const p=byId[location.hash.startsWith('#p/')?location.hash.slice(3):''];
- $('product').hidden=!p;$('home').hidden=!!p;
- document.title=p?p.name+' · 同安画集商店':'同安画集 · 设计商店';
- if(p){active=p;variant=0;qty=1;view='product';message='';detail(p)}
- if(location.hash==='#shop')requestAnimationFrame(()=>$('shop').scrollIntoView({behavior:'instant'}));
- else if(location.hash!=='#main')window.scrollTo({top:0,behavior:'instant'});
+function addLine(id,v,n,msg) {
+  const line=bag.find(i=>i.id===id && i.v===v && (i.msg||'')===msg);
+  if(line)line.n=Math.min(99,line.n+n);
+  else bag.push({id,v,n,msg});
 }
+function route(){
+  const [path,query='']=location.hash.slice(1).split('?');
+  const [part,id,preset]=path.split('/');
+  const stall=stalls.find(s=>s.id===id);
+  const item=part==='p' && products.find(p=>p.id===id);
+  const page=item?'product':part==='market'||(part==='stall'&&stall)?'market':part==='shop'?'shop':part==='gifts'||part==='gift'?'gifts':'home';
+  for(const name of ['home','market','gifts','shop','product'])$(name).hidden=name!==page;
+  for(const a of document.querySelectorAll('.sitehead nav a')){
+    if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  }
+  if(page==='product'){
+    const from=new URLSearchParams(query).get('stall');
+    const origin=stalls.find(s=>s.id===from&&s.items.includes(id));
+    active=item;variant=id==='letters' && preset==='gift'?1:0;qty=1;view='product';message='';detail(item,origin);
+  }
+  if(page==='market')renderMarket(stall || stalls.find(s=>s.id===currentStall) || stalls[0]);
+  if(page==='gifts' && part==='gift')pickGiftFromHall(id);
+  const names={home:'设计商店',market:stall?stall.name:'逛市集',gifts:'搭礼物',shop:'全部选品'};
+  document.title=(item?item.name:names[page])+' · 同安画集';
+  if(part==='main')return;
+  if(part==='stall'&&stall)requestAnimationFrame(()=>$('stall-shelf').scrollIntoView({behavior:'instant',block:'start'}));
+  else window.scrollTo({top:0,behavior:'instant'});
+}
+
+
 function showMessage(){$('inscription').textContent=message.trim()||'愿这阵海风，也吹到你那里。'}
 document.addEventListener('input',e=>{if(e.target.id==='message'){message=e.target.value;showMessage()}});
 function count(){return bag.reduce((s,r)=>s+r.n,0)}
@@ -73,37 +114,38 @@ function drawBag(){
  const box=$('cart-content');
  if(!bag.length){box.innerHTML='<div class="empty"><h3>购物袋还是空的</h3><button class="primary" id="browse">去挑选商品 ↗</button></div>';return}
  box.innerHTML=bag.map((r,i)=>{
-  const p=byId[r.id],v=p.variants[r.v];
-  return '<article class="lineitem">'+productImage(p,'li-image')+'<div><h3>'+p.name+'</h3><p>'+v[0]+' · ¥'+v[1]+' / 件</p>'+(r.msg?'<p class="quoted">赠言　'+escaped(r.msg)+'</p>':'')+stepper(r.n,'data-row="'+i+'"',p.name+'数量')+'</div><div><span class="price">¥'+v[1]*r.n+'</span><button class="remove" data-remove="'+i+'" aria-label="移除'+p.name+'">移除</button></div></article>';
+  const p=byId[r.id],v=p.variants[r.v],stall=stallFor(r.id);
+  return '<article class="lineitem">'+productImage(p,'li-image')+'<div><h3>'+p.name+'</h3><a class="stall-credit" data-stall-link href="#stall/'+stall.id+'">'+stall.no+' 号 · '+stall.name+' ↗</a><p>'+v[0]+' · ¥'+v[1]+' / 件</p>'+(r.msg?'<p class="quoted">赠言　'+escaped(r.msg)+'</p>':'')+stepper(r.n,'data-row="'+i+'"',p.name+'数量')+'</div><div><span class="price">¥'+v[1]*r.n+'</span><button class="remove" data-remove="'+i+'" aria-label="移除'+p.name+'">移除</button></div></article>';
  }).join('')+'<div class="summary"><span>商品小计 · '+count()+' 件</span><strong>¥'+total()+'</strong></div><div class="cart-actions"><button id="download" class="primary">保存选购清单 ↓</button><p class="note">清单将下载到你的设备。样站暂未开放付款。</p><p id="saved" role="status" class="saved"></p></div>';
 }
 function openBag(){drawBag();if(!$('cart').open)$('cart').showModal();document.body.style.overflow='hidden'}
 function saveList(){
- const rows=bag.map(r=>{const p=byId[r.id],v=p.variants[r.v];return p.name+'　'+v[0]+'　¥'+v[1]+' × '+r.n+'　¥'+v[1]*r.n+(r.msg?'　赠言：'+r.msg:'')});
+ const rows=bag.map(r=>{const p=byId[r.id],v=p.variants[r.v];return stallFor(r.id).no+' 号 '+stallFor(r.id).name+'　'+p.name+'　'+v[0]+'　¥'+v[1]+' × '+r.n+'　¥'+v[1]*r.n+(r.msg?'　赠言：'+r.msg:'')});
  const content=['同安画集　|　选购清单','',...rows,'','商品小计　¥'+total(),'样站提案价，未下单、未付款。'].join('\r\n');
  const u=URL.createObjectURL(new Blob(['\uFEFF',content],{type:'text/plain;charset=utf-8'}));
  const link=document.createElement('a');link.href=u;link.download='同安画集_选购清单.txt';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('saved').textContent='已生成选购清单。';
 }
-$('campaign').innerHTML=still();listing();$('count').textContent=count();route();
+$('campaign').innerHTML=still();fairBoot();listing();$('count').textContent=count();route();
 window.addEventListener('hashchange',route);
 window.addEventListener('storage',e=>{if(e.key===storageKey||e.key===null){bag=loadBag();$('count').textContent=count();if($('cart').open)drawBag()}});
 $('cart').addEventListener('close',()=>{document.body.style.overflow=''});
 $('cart').addEventListener('click',e=>{if(e.target===$('cart') && e.clientX<$('cart').getBoundingClientRect().left)$('cart').close()});
 document.addEventListener('click',e=>{
+ if(e.target.closest('[data-stall-link]')){$('cart').close();return}
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
  if(b.id==='bag-open'){openBag();return}
  if(b.id==='close'){$('cart').close();return}
  if(b.id==='browse'){$('cart').close();location.hash='shop';return}
  if(b.id==='download'){saveList();return}
+ if(b.id==='reset-search'){$('search').value='';category='全部';listing();$('search').focus();return}
  if(d.cat){category=d.cat;listing();document.querySelector('[data-cat="'+category+'"]').focus({preventScroll:true});return}
  if(d.view){view=d.view;showView();return}
  if(d.opt!==undefined){variant=Number(d.opt);updateOptions();return}
  if(d.step && d.item!==undefined){qty=Math.min(99,Math.max(1,qty+Number(d.step)));updateOptions();return}
  if(b.id==='add'){
   const msg=isGift()?message.trim():'';
-  const r=bag.find(i=>i.id===active.id&&i.v===variant&&(i.msg||'')===msg);
-  if(r)r.n=Math.min(99,r.n+qty);else bag.push({id:active.id,v:variant,n:qty,msg});
+  addLine(active.id,variant,qty,msg);
   persist();openBag();return;
  }
  if(d.step && d.row!==undefined){const r=bag[Number(d.row)];r.n=Math.min(99,Math.max(1,r.n+Number(d.step)));persist();drawBag();const target=$('cart').querySelector('[data-row="'+d.row+'"][data-step="'+d.step+'"]:not(:disabled)')||$('cart').querySelector('[data-row="'+d.row+'"]:not(:disabled)');target?.focus();return}
