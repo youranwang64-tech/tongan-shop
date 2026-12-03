@@ -6,7 +6,10 @@ const products = [
  {id:'screen',name:'采果图三扇屏',en:'Orchard Folding Screen',cat:'桌上物件',art:'lychee',material:'印绘纸、轻木框',size:'展开 270 × 170 mm',contents:'果筐和树枝分落在三扇屏上。放在桌角时，略收两翼，中间的采果人便往前站了一步。',variants:[['三扇一组',86,'一组可折叠桌屏。']]},
  {id:'marks',name:'海岸与果园书签',en:'Coast and Orchard Bookmarks',cat:'随身纸品',art:'lychee',material:'厚卡纸、棉线',size:'45 × 150 mm',contents:'一枚留下树梢，一枚留下船头。三种窄长画幅各配一根细绳，合上书也找得回上次读到的地方。',variants:[['三枚一组',16,'三种图案各一枚。'],['两组',28,'共六枚，适合分送。']]},
  {id:'lamp',name:'渔舟分层故事灯',en:'Fishing Boat Light Box',cat:'桌上物件',art:'sea',material:'木框、分层印片',size:'180 × 150 × 55 mm',contents:'船身、浪尖和远景分在几层印片上。光从纸后透出来，画里的水面有了前后。',variants:[['木色灯框',128,'木色框体一件。']]},
- {id:'book',name:'采果线装小画册',en:'Orchard Thread-bound Book',cat:'随身纸品',art:'lychee',material:'纹理纸、棉线装订',size:'105 × 148 mm',contents:'把果园里的局部留在封面，内页用来写、画或贴一张票根。蓝线从书脊穿过，线脚也成了封面的一部分。',variants:[['单册',38,'一册，空白内页。']]}
+ {id:'book',name:'采果线装小画册',en:'Orchard Thread-bound Book',cat:'随身纸品',art:'lychee',material:'纹理纸、棉线装订',size:'105 × 148 mm',contents:'把果园里的局部留在封面，内页用来写、画或贴一张票根。蓝线从书脊穿过，线脚也成了封面的一部分。',variants:[['单册',38,'一册，空白内页。']]},
+ {id:'plate',name:'渔舟纹浅盘',en:'Fishing Boats Porcelain Plate',cat:'陶瓷器皿',art:'sea',material:'白瓷、雾蓝釉下彩',size:'直径 205 mm，高 25 mm',contents:'一圈细蓝线沿盘口收住海浪。顺着渔船望向盘心，还能看见画里并肩出海的人。',variants:[['单盘',68,'一只浅口瓷盘。'],['一对',126,'同纹样两只。']]},
+ {id:'cup',name:'荔枝园把杯',en:'Lychee Orchard Porcelain Mug',cat:'陶瓷器皿',art:'lychee',material:'白瓷、雾蓝釉下彩',size:'杯口直径 82 mm，高 92 mm，约 280 mL',contents:'果筐和枝叶围着杯身排成一圈。把杯转半圈，树下另一位采果人便出现在眼前。',variants:[['单杯',58,'一只有柄瓷杯。'],['一对',108,'同纹样两只。']]},
+ {id:'scarf',name:'渔港方巾',en:'Fishing Harbour Silk Scarf',cat:'织物配饰',art:'boats',material:'真丝斜纹绸、卷边',size:'530 × 530 mm',contents:'展开时是一幅渔港，沿对角折起，蓝边便把画中的船首和浪花穿在一起。可以系在颈间，也可以绕在提袋上。',variants:[['方巾一条',138,'一条方巾，平折收纳。']]}
 ];
 const byId = Object.fromEntries(products.map(p=>[p.id,p]));
 const $ = id=>document.getElementById(id);
@@ -29,7 +32,7 @@ function productImage(p,cls='prod-image'){
 }
 function tile(p,origin=''){const target='#p/'+p.id+(typeof origin==='string'&&origin?'?stall='+origin:'');return '<a class="tile" href="'+target+'">'+productImage(p,'tile-img')+'<div class="tile-info"><h3>'+p.name+'</h3><span class="price">¥'+p.variants[0][1]+'</span></div><small>'+p.variants[0][0]+'</small></a>'}
 function listing(){
-  const cats=['全部','随身纸品','桌上物件','礼套'];
+  const cats=['全部',...new Set(products.map(p=>p.cat))];
   document.querySelector('.filters').innerHTML=cats.map(c=>'<button data-cat="'+c+'" aria-pressed="'+(category===c)+'">'+c+'</button>').join('');
   const query=$('search').value.trim().toLocaleLowerCase();
   const result=products.filter(p=>{
@@ -49,7 +52,7 @@ function stepper(n,scope,label){return '<div class="stepper" role="group" aria-l
 function detail(p,origin){
  $('product').innerHTML='<nav class="crumb" aria-label="面包屑"><a href="'+(origin?'#stall/'+origin.id:'#shop')+'">'+(origin?'回'+origin.name:'全部选品')+'</a><span>/</span><span>'+p.cat+'</span></nav><div class="product-row"><div><div class="stage"></div><div class="gallery-choices"><button data-view="product">商品全貌</button><button data-view="art">画面细节</button></div></div><div class="pinfo"><span class="folio">'+p.cat+'</span><h1>'+p.name+'</h1><div class="subeng">'+p.en+'</div><div class="big-price"></div><p class="desc">'+p.contents+'</p><dl class="specs"><div><dt>材质</dt><dd>'+p.material+'</dd></div><div><dt>尺寸</dt><dd>'+p.size+'</dd></div></dl><fieldset class="opts"><legend>选择规格</legend>'+p.variants.map((v,i)=>'<button data-opt="'+i+'">'+v[0]+'</button>').join('')+'</fieldset><div class="variantnote"></div><div id="personalise" hidden><label for="message">赠言卡 <small>选填 · 最多 48 字</small></label><textarea rows="2" maxlength="48" id="message" placeholder="写下想随礼物送出的话"></textarea><div class="giftcard"><div class="giftstrip"></div><div class="giftpaper"><span>A NOTE FOR YOU</span><p id="inscription"></p><i>同安画集</i></div></div></div><div class="buyrow"><div id="units" style="display:flex"></div><button class="primary" id="add">加入购物袋 <span>＋</span></button></div></div></div><section class="p-reco"><h2>你也许会喜欢</h2><div class="grid">'+products.filter(item=>item!==p).sort((a,b)=>Number(b.cat===p.cat)-Number(a.cat===p.cat)).slice(0,3).map(tile).join('')+'</div></section>';
  const originStall=stallFor(p.id);
- const care={
+ const care={plate:'手洗后擦干。叠放时可以在盘底垫一张软布，保护盘心纹样。',cup:'用软海绵清洗杯身与杯耳，擦干后再收纳。',scarf:'轻柔手洗，平放阴干。收藏时沿卷边松松折好。',
    letters:'封套和画卡适合平放，书签的棉线留在书页外。赠礼装可另外写一张卡。',bag:'收起时沿原折线压平。纸袋适合装画册、画卡等轻便纸品。',cards:'正面看画，背面留给书写。未使用的画卡建议放回干燥的封套。',screen:'微微收拢左右两翼即可立在平面上。合起时让印面相对，避免摩擦。',marks:'沿书页平插，棉绳留在书顶；读到喜欢的一页，就把窄画幅留在那里。',lamp:'按框体尺寸预留桌面位置，正面看构图，侧面看分层。用干燥的软布轻拭外框。',book:'蓝线从书脊穿过。翻页时顺着装订打开，空白内页可写字、速写或夹入书签。'
  };
  const info=document.createElement('div');info.className='extra-info';

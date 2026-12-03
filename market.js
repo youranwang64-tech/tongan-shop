@@ -1,15 +1,10 @@
 'use strict';
 const stalls = [
-  {id:'carriers',no:'01',name:'纸袋摊',en:'Paper Carriers',pic:'bag',items:['bag'],x:21,y:89,
-   hook:'提着渔舟去赶集',copy:'袋身下半部留给一整条渔舟，折起侧边便能平放。给朋友装一份纸品，或挑两只分着用。',note:'单只或两只装',tags:'蓝绳手提纸袋'},
-  {id:'reading',no:'02',name:'画册摊',en:'Books & Bookmarks',pic:'book',items:['book','marks'],x:40,y:89,
-   hook:'让果园夹进书页',copy:'蓝线从书脊穿过，果树落在封面。一本小册留给街上的见闻，一枚书签留下读到的地方。',note:'可以配成一份随身小礼',tags:'线装画册、细绳书签'},
-  {id:'post',no:'03',name:'画卡摊',en:'Art Post',pic:'cards',items:['cards'],x:61,y:89,
-   hook:'从三张画里挑一张寄走',copy:'渔舟、采果与出海各占一张。三张装适合自己慢慢写，六张装可以把同一幅画寄给两个人。',note:'三张或六张一套',tags:'蓝版画卡'},
-  {id:'desk',no:'04',name:'桌上艺品摊',en:'The Desktop Gallery',pic:'screen',items:['screen','lamp'],x:21,y:15,
-   hook:'桌角也能摆一场小展',copy:'采果图沿三扇屏铺开，渔舟藏在灯框的分层印片里。按桌面的宽度，挑一件适合摆在手边的作品。',note:'桌屏可折叠，故事灯可独立摆放',tags:'折叠桌屏、分层故事灯'},
-  {id:'gifting',no:'05',name:'礼物摊',en:'The Gift Counter',pic:'letters',items:['letters'],x:61,y:15,
-   hook:'写一句随礼的话',copy:'挑一只蓝色封套，把三张画卡和三枚书签放在一起。选赠礼装，可以一边写赠言，一边看它落在卡面上的样子。',note:'赠礼装附一张可写 48 字的赠言卡',tags:'通信纸品礼套'}
+ {id:'carriers',no:'01',name:'提袋与丝巾',en:'Carriers & Silk',pic:'scarf',items:['bag','scarf'],copy:'拿起渔舟纸袋，再把渔港方巾沿对角折起。两幅蓝色的海，可以一同带出门。',tags:'手提纸袋、真丝方巾'},
+ {id:'reading',no:'02',name:'画册与书签',en:'Books & Bookmarks',pic:'book',items:['book','marks'],copy:'一本线装册留给沿途的见闻，一枚细绳书签留下读到的那页。看看封面上的果枝怎样伸进书脊。',tags:'线装小画册、细绳书签'},
+ {id:'post',no:'03',name:'纸上通信',en:'The Post Counter',pic:'cards',items:['cards','letters'],copy:'挑三张画卡，把想说的话写在画的背面。也可以连同书签收进蓝封套，做成一份海边来信。',tags:'蓝版画卡、通信纸品礼套'},
+ {id:'desk',no:'04',name:'桌上艺品',en:'The Desktop Gallery',pic:'screen',items:['screen','lamp'],copy:'采果图顺着三片折屏铺开，渔舟藏进灯框的几层印片里。近看屏扇的转折，也看看木框里的海浪。',tags:'折叠桌屏、分层故事灯'},
+ {id:'gifting',no:'05',name:'蓝瓷小摊',en:'The Porcelain Counter',pic:'plate',items:['plate','cup'],copy:'把渔舟盛进浅盘，让荔枝树绕着把杯转上一圈。两件白瓷各取一幅画，摆在一桌，又成了同一片蓝。',tags:'渔舟纹浅盘、荔枝园把杯'}
 ];
 let currentStall='carriers';
 function stallFor(id){return stalls.find(s=>s.items.includes(id))}
@@ -24,25 +19,27 @@ function renderMarket(stall) {
   $('view-caption').textContent=all?'院落全景':stall.no+' 号 · '+stall.name;
   $('stall-list').innerHTML=stalls.map(s=>`<a href="#stall/${s.id}"><small>${s.no}</small><strong>${s.name}</strong><span>${s.tags}</span><i>↗</i></a>`).join('');
   if(stall){
-    const paired={carriers:'notebook',reading:'notebook',post:'post',desk:'night',gifting:'post'}[stall.id];
+    const paired={carriers:'notebook',reading:'notebook',post:'post',desk:'night',gifting:'teatable'}[stall.id];
     const next=stalls[(stalls.indexOf(stall)+1)%stalls.length];
-    const special=stall.id==='gifting'?'<a class="under" href="#p/letters/gift?stall=gifting">写赠言 ↗</a>':'<a class="under" href="#gift/'+paired+'">看礼物搭配 ↗</a>';
+    const special=stall.id==='post'?'<a class="under" href="#p/letters/gift?stall=post">写赠言 ↗</a>':'<a class="under" href="#gift/'+paired+'">看礼物搭配 ↗</a>';
     $('stall-shelf').innerHTML=`<article class="shelf-layout"><div class="stall-intro"><span class="kicker">摊位 ${stall.no}　/　${stall.en}</span><h2>${stall.name}</h2><p>${stall.copy}</p></div><div class="shelf-goods">${stall.items.map(id=>tile(byId[id],stall.id)).join('')}</div><div class="stall-service">${special}</div></article><nav class="aisle" aria-label="继续逛摊"><a href="#market">回到全院</a><a href="#stall/${next.id}">下一摊　${next.name} →</a></nav>`;
   }
   window.dispatchEvent(new CustomEvent('boothchange',{detail:currentStall}));
   if(!$('venue-script')){
-    const script=document.createElement('script');script.id='venue-script';script.src='assets/venue.js?v=1';
+    const script=document.createElement('script');script.id='venue-script';script.src='assets/venue.js?v=3';
     script.onerror=()=>{document.querySelector('.venue-fallback').alt='院落模型预览，可从摊位名录浏览商品';};document.head.append(script);
   }
 }
 const giftSets = [
+  {id:'teatable',title:'一席蓝瓷',items:['plate','cup'],copy:'浅盘留住海面，把杯围出一片果园，两种笔触一起摆上茶桌。'},
+  {id:'depart',title:'带上海风',items:['scarf','bag'],copy:'把蓝边方巾松松系在纸袋提手，让两幅海边的画随身出门。'},
   {id:'post', title:'寄给笔友', items:['cards','marks'], copy:'三张画卡分给三封信，三枚书签可以随信夹进去。'},
   {id:'notebook', title:'街上拾记', items:['book','bag'], copy:'出门提上渔舟纸袋，沿途的小票、随笔和速写都收进采果画册。'},
   {id:'window', title:'窗边一景', items:['screen','marks'], copy:'书签记住刚读到的那一页。摊开桌屏，窗边便多了一处果园。'},
   {id:'night', title:'夜读一角', items:['lamp','book'], copy:'留一盏渔舟灯在桌上，在小画册里写下睡前最后一句话。'}
 ];
 const caps = [{label:'50 元以内', value:50},{label:'100 元以内',value:100},{label:'不限预算',value:Infinity}];
-const extraKeywords = {
+const extraKeywords = {plate:'盘子 青花 渔舟 餐具 瓷盘 盘碟',cup:'杯子 青花 马克杯 茶杯 荔枝 果园 陶瓷',scarf:'丝巾 纺织 织物 真丝 配饰 围巾 渔港',
   letters:'渔舟 海岸 赠礼 贺卡 信封 海边 写信', cards:'明信片 渔舟 荔枝 出海 写信', bag:'海岸 手提袋 渔船',
   book:'荔枝 果园 手账 记事本', marks:'荔枝 渔舟 读书 果园', screen:'荔枝 果园 屏风 摆件',lamp:'海浪 夜读 桌灯 阅读'
 };
